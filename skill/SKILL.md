@@ -68,10 +68,10 @@ Outputs: `log_config_parsers` and `log_config_filters`.
 |---|---|---|
 | `php` | Monolog JSON, and PHP's own error lines | Access-log lines of `index.php`, deprecation notices, and Laravel's lines about the schedule and jobs that succeeded |
 | `nginx` | JSON with the time in `time_local` | Nothing |
-| `envoy` | JSON access logs | Requests to `/health`, `/ready`, `/livez` and `/readyz` |
+| `envoy` | JSON access logs | Requests with `/health`, `/ready`, `/livez` or `/readyz` **anywhere** in the path, so also `/healthcare` |
 | `nodejs` | Pino's JSON, with an ISO 8601 time | Health checks, static files and debug lines, but see point 4 |
 | `dotnet` | See point 1 | See point 1 |
-| `datadog` | JSON | **Everything** that doesn't contain `Luscii APM` |
+| `datadog` | JSON | **Everything**, except plain text lines with `Luscii APM`. JSON lines are always dropped, see point 4 |
 
 Each preset also adds `log_source`, for example `log_source: php`. Twelve parsers for
 JSON with an ISO 8601 time in `time`, `datetime` or `time_local` are always there, for
@@ -93,10 +93,13 @@ every container, even without `log_sources`.
    in the task. With `dotnet` and `datadog` that drops the other containers' logs.
    Always name the container.
 3. **`container` isn't the name in the task definition.** The rules match
-   `<container>-firelens-*`. With another name nothing fails, and nothing is parsed.
+   `<container>-firelens-*`. With another name nothing fails, but the preset does
+   nothing for that container. The twelve standard parsers still read its JSON lines, so
+   logs that look parsed don't prove that the preset works. Look for `log_source`.
 4. **A filter on `log` after a parser.** A parser that reads a line removes its `log`
    field, so a later filter on `log` doesn't see it. That is also why the `nodejs` and
-   `php` filters only work on lines that aren't JSON. For JSON, filter on a parsed field:
+   `php` filters only work on lines that aren't JSON, and why `datadog` drops every JSON
+   line, even one with `Luscii APM`. For JSON, filter on a parsed field:
    `{ name = "grep", match = "app-firelens-*", exclude = "level ^(10|20)$" }`.
 5. **Pino with its default time.** Fluent Bit can't read milliseconds since 1970. Use
    `pino({ timestamp: pino.stdTimeFunctions.isoTime })`.
