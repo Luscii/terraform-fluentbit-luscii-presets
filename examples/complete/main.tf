@@ -242,9 +242,9 @@ module "log_config_mixed" {
   custom_filters = [
     # Only keep warn/error/fatal logs from Node.js API
     {
-      name    = "grep"
-      match   = "api-firelens-*"
-      regex   = "log \"level\":(40|50|60)[,}]"
+      name  = "grep"
+      match = "api-firelens-*"
+      regex = "log \"level\":(40|50|60)[,}]"
     }
   ]
 }

@@ -1,12 +1,12 @@
 locals {
   # Node.js Pino parser configurations
   # These parsers handle Node.js Pino JSON log formats with ISO 8601 timestamp variants
-  # 
+  #
   # IMPORTANT: Pino's default millisecond epoch format (e.g., "time":1738755000000) is NOT supported
   # because Fluent Bit's strptime() cannot parse millisecond-precision epoch integers.
   # Applications MUST configure Pino to use ISO 8601 timestamps:
   #   const logger = pino({ timestamp: pino.stdTimeFunctions.isoTime });
-  # 
+  #
   # See: https://github.com/fluent/fluent-bit/discussions/6502
   nodejs_parsers = [
     # Pino with ISO 8601 UTC timestamp
